@@ -54,12 +54,11 @@ class TD3:
             target_Q1, target_Q2 = self.critic_target(next_state, next_action)
             # 2.3) Minimumu seç, TD hedefini oluştur
             target_Q = torch.min(target_Q1, target_Q2)
-            y = reward + (1 - done) * gamma * target_Q.squeeze()
+            # Bütün boyutlar (batch, 1) kalmalı. squeeze() burada (batch, batch) hedef üretiyordu.
+            y = reward + (1 - done) * gamma * target_Q
 
         # 3) Critic güncellemesi
         current_Q1, current_Q2 = self.critic(state, action)
-        current_Q1 = current_Q1.squeeze()
-        current_Q2 = current_Q2.squeeze()
 
         # Ayrı ayrı MSE hesaplayalım:
         critic1_loss = nn.MSELoss()(current_Q1, y)
