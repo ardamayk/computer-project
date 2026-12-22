@@ -2,3 +2,7 @@ tags
 .venv/
 __pycache__/
 .vscode/
+
+# Keep only the policy used in the Gazebo tests
+fast/runs/*.pt
+!fast/runs/7_curriculum_s0.pt
