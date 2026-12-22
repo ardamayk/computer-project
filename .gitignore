@@ -6,3 +6,5 @@ __pycache__/
 # Keep only the policy used in the Gazebo tests
 fast/runs/*.pt
 !fast/runs/7_curriculum_s0.pt
+!fast/runs/v3_fine_s0.pt
+!fast/runs/v4_fast_s0.pt

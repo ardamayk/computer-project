@@ -1,12 +1,14 @@
 # Precise reaching
 
 TD3 policies for the UR5e, trained in a fast kinematic simulator and tested in Gazebo with MoveIt
-collision checks.
+collision checks. The [experiment log](../docs/deneyler.md) (in Turkish) describes every attempt.
 
 - `sim.py`: batched forward kinematics, approximate collision checks and target sampling.
 - `train.py`: seven training stages. Each stage adds one group of changes to the previous one.
 - `runs/results.jsonl`: results in the fast simulator, 2000 targets for each run, three seeds for each stage.
 - `runs/7_curriculum_s0.pt`: the policy used in the Gazebo tests.
+- `velocity.py`: policies that control joint velocity under speed and acceleration limits.
+- `torque.py`: estimates the joint torques a velocity policy needs.
 - `gazebo/`: one row for each target tested in Gazebo.
 
 ## Gazebo results
