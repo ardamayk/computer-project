@@ -10,7 +10,7 @@ from moveit_msgs.srv import GetStateValidity
 import time
 
 class RobotEnv(Node):
-    def __init__(self):
+    def __init__(self, max_joint_speed=None):
         super().__init__('robot_env')
         self.tf_buffer = tf2_ros.Buffer()
         self.tf_listener = tf2_ros.TransformListener(self.tf_buffer, self)
@@ -28,6 +28,8 @@ class RobotEnv(Node):
             self.joint_state_callback,
             10
         )
+        # rad/s. Verilirse adım süresi hareketten hesaplanır, verilmezse her adım 1 saniye sürer.
+        self.max_joint_speed = max_joint_speed
         self.current_joint_angles = None
         self.last_print_time = self.get_clock().now().seconds_nanoseconds()[0]
 
@@ -246,6 +248,13 @@ class RobotEnv(Node):
             self.get_logger().error("Servis hatası, çarpışma varsayılıyor!")
             return True
 
+    def step_duration(self, action):
+        if self.max_joint_speed is None:
+            return Duration(sec=1, nanosec=0)
+        # En çok dönen eklem hız sınırında gider. Kontrolcü 100 Hz çalıştığı için alt sınır 0.05 s.
+        seconds = max(float(np.max(np.abs(action))) / self.max_joint_speed, 0.05)
+        return Duration(sec=int(seconds), nanosec=int(seconds % 1 * 1e9))
+
     def step(self, action):
         """
         Aksiyon vektörünü alır, robotu o joint açılarına taşır:
@@ -266,7 +275,7 @@ class RobotEnv(Node):
         msg.joint_names = self.joint_names
         point = JointTrajectoryPoint()
         point.positions = new_joint_states.tolist()
-        point.time_from_start = Duration(sec=1, nanosec=0)
+        point.time_from_start = self.step_duration(action)
         msg.points.append(point)
         self.publisher.publish(msg)
         self.get_logger().info(f"Aksiyon gönderildi: {point.positions}")
